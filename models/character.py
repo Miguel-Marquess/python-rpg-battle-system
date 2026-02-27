@@ -1,11 +1,7 @@
-
-    # polimorfismo( Pode sobrescrever os metodos de uma classe pai)
-    # herenca(uma classe hrda os atributos e metodos de uma classe pai, pode sobrescrever os metodos existentes e criar seus propiosn atributos e metodsop)
-    # composicao(Um objeto receber outro ou varios objetos)
-
 from random import randint
 from random import choice
 from abc import ABC, abstractmethod
+
 class Character(ABC):
     damage = 0
     def __init__(self, nome, vida, defesa, ataque, weapon, taxa_critico, chance_critico):
@@ -42,5 +38,5 @@ class Character(ABC):
             return False
 
     def __str__(self):
-        return f"Nick: {self.nick} | Vida restante: {self._life}"
+        return f"{self.nick} | Vida: {int(self._life)}"
     
