@@ -1,39 +1,43 @@
 from models.character import Character
+from models.buffs.efeitos import Effects
+from models.buffs.burn import Burn
+from models.buffs.cegueira import Cegueira
+from models.relatorio.attack import ReportAttack
+from models.relatorio.defense import ReportDefense
 from random import randint as r
 
 class Mage(Character):
     def __init__(self, nome, vida, defesa, ataque, weapon, taxa_critico, chance_critico):
         super().__init__(nome, vida, defesa, ataque, weapon, taxa_critico, chance_critico)
-        self._burn = 0
-
+        self._burn = Burn()
     def to_attack(self):
-        damage = self._attack * self.critical_calculator() 
-        if self._burn == 0:
-            if self.queimadura():
-                print(f"Queimadura aplicada pelo Mage por {self._burn} turnos!")
-        if self._burn >= 1:
-            self._burn -=1
-            print(f"Queimadura aplicada! Restam {self._burn} para acabar." if self._burn > 1 else "Queimadura aplicada! O efeito de Queimadura acabou.")
-            return damage + 5
-        return damage
+        relatorioAtaque = ReportAttack(self._attack) # Sempre ta criando um novo objeto de relatorio, por isso os efeitos d evarios turnos nao tao sendo mostrados
+        valorCritico = self.critical_calculator()
+        relatorioAtaque.damage = self._attack * valorCritico
+        if valorCritico > 1:
+            relatorioAtaque.multiplicador = valorCritico
+        if self._burn.duracaoEfeito == 0:
+            self._burn.Aplicar(35, 5) #35
+            if self._burn.__str__() in relatorioAtaque.effects:
+                relatorioAtaque.effects.remove(self._burn.__str__())
 
-    def queimadura(self):
-        if r(1, 100) <= 35:
-            self._burn = 5
-            return True
-        return False
+        if self._burn.duracaoEfeito >= 1:
+            relatorioAtaque.effects.append(self._burn.__str__())
+            self._burn.subtrair()
+            relatorioAtaque.damage += 5
+        
+        return relatorioAtaque
     
     def take_damage(self, damage):
-        if self.cegueiura():
-            print("O Mage aplicou Cegueira! O ataque foi perdido")
+        cegueira = Cegueira()
+        relatorioDefesa = ReportDefense()
+        if cegueira.Aplicar(20): #20
+            relatorioDefesa._effects.append(cegueira.__str__())
         else:
-            super().take_damage(damage) 
+            super().take_damage(damage)
+        relatorioDefesa._life = self._life
+        return relatorioDefesa
 
-    def cegueiura(self):
-        if r(1, 100) <= 20:
-            return True
-        return False
-    
 class Warrior(Character):
     def __init__(self, nome, vida, defesa, ataque, weapon, taxa_critico, chance_critico):
         super().__init__(nome, vida, defesa, ataque, weapon, taxa_critico, chance_critico)
@@ -42,7 +46,8 @@ class Warrior(Character):
     def to_attack(self):
         damage = self._attack * self.critical_calculator()
         if self._sangrar == 0:
-            if self.sangramento():
+            if Effects.efeito(30): #30 #3
+                self._sangrar=3
                 print(f"O Warrior aplicou Sangramento por {self._sangrar} turnos!")
         if self._sangrar >=1:
             self._sangrar -=1
@@ -50,14 +55,8 @@ class Warrior(Character):
             return damage + 4
         return damage
     
-    def sangramento(self):
-        if r(1,100) <= 30:
-            self._sangrar = 3
-            return True
-        return False
-    
     def take_damage(self, damage):
-        if self.protecao_aumentada():
+        if Effects.efeito: #20
             print("O Warrior aplicou Protecao de 80%!")
             defesa_original = self._defense
             self._defense = 80
@@ -65,11 +64,6 @@ class Warrior(Character):
             self._defense = defesa_original
         else:
             super().take_damage(damage)
-        
-    def protecao_aumentada(self):
-        if r(1, 100) <= 20:
-            return True
-        return False
 
 class Archer(Character):
     def __init__(self, nome, vida, defesa, ataque, weapon, taxa_critico, chance_critico):

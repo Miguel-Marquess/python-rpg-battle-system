@@ -9,7 +9,7 @@ class Character(ABC):
         self._life = vida + weapon.life
         self._defense = defesa + weapon.defense
         self._attack = ataque + weapon.attack
-        self.waepon = weapon
+        self.weapon = weapon
         self.multiplicador = taxa_critico 
         self.chance_critico =  chance_critico + weapon.critical
     
