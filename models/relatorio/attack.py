@@ -2,13 +2,13 @@ class ReportAttack:
     def __init__(self, dano):
         self.damage = dano
         self.multiplicador = 1
-        self.effects = []
+        self._effects = []
 
     def relatorio(self):
         return {
             "dano" : self.damage,
             "multiplicador" : self.multiplicador,
-            "efeitos" : self.effects
+            "efeitos" : self._effects
        }
 
 

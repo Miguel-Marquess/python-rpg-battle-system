@@ -2,28 +2,26 @@ from abc import ABC, abstractmethod
 from random import randint as r
 
 class Effects(ABC):
-    def __init__(self):
+    @abstractmethod
+    def __init__(self, probabilidade, effectDamage, name):
+        self._nameEffect = name
         self._duracaoEfeito = 0
-
-    def efeito(self, probabilidade):
-        if r(1, 100) <= probabilidade:
-            return True
-        return False
-    
-    def Aplicar(self, probabilidade, efeitoQuantidade=0):
-        if self.efeito(probabilidade):
-            self._duracaoEfeito = efeitoQuantidade
-            return True
-        return False
-    
-    @property
-    def duracaoEfeito(self):
-        return self._duracaoEfeito
-    
-    def subtrair(self):
-        self._duracaoEfeito-=1
+        self._probabilidade = probabilidade
+        self._effectDamage = effectDamage
 
     @abstractmethod
-    def __str__(self):
+    def aplicar(self, relatorio, stacks):
+        if self._duracaoEfeito == 0:
+            if r(1, 100) <= self._probabilidade:
+                self._duracaoEfeito = stacks
+        if self._duracaoEfeito >= 1:
+            if self._effectDamage > 0:
+                relatorio.damage += self._effectDamage 
+            relatorio._effects.append(self.mensagem_descritiva())
+            self._duracaoEfeito-=1
+            return relatorio
+        return relatorio
+
+    @abstractmethod
+    def mensagem_descritiva(self):
         pass
-    

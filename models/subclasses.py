@@ -2,6 +2,7 @@ from models.character import Character
 from models.buffs.efeitos import Effects
 from models.buffs.burn import Burn
 from models.buffs.cegueira import Cegueira
+from models.buffs.sangrar import Sangrar
 from models.relatorio.attack import ReportAttack
 from models.relatorio.defense import ReportDefense
 from random import randint as r
@@ -9,30 +10,22 @@ from random import randint as r
 class Mage(Character):
     def __init__(self, nome, vida, defesa, ataque, weapon, taxa_critico, chance_critico):
         super().__init__(nome, vida, defesa, ataque, weapon, taxa_critico, chance_critico)
-        self._burn = Burn()
+        self._attack_effect = Sangrar()
+        self._defense_effect = Cegueira()
+
     def to_attack(self):
-        relatorioAtaque = ReportAttack(self._attack) # Sempre ta criando um novo objeto de relatorio, por isso os efeitos d evarios turnos nao tao sendo mostrados
+        relatorioAtaque = ReportAttack(self._attack)
         valorCritico = self.critical_calculator()
         relatorioAtaque.damage = self._attack * valorCritico
         if valorCritico > 1:
             relatorioAtaque.multiplicador = valorCritico
-        if self._burn.duracaoEfeito == 0:
-            self._burn.Aplicar(35, 5) #35
-            if self._burn.__str__() in relatorioAtaque.effects:
-                relatorioAtaque.effects.remove(self._burn.__str__())
-
-        if self._burn.duracaoEfeito >= 1:
-            relatorioAtaque.effects.append(self._burn.__str__())
-            self._burn.subtrair()
-            relatorioAtaque.damage += 5
-        
-        return relatorioAtaque
+        return self._attack_effect.aplicar(relatorioAtaque)
     
-    def take_damage(self, damage):
-        cegueira = Cegueira()
+    def take_damage(self, damage): # tem q criar um metodo q os proprios efeitos de ataque d efesa saibamd como modificar o relatorio, sem if dentro pra ver se tem dano e etc
         relatorioDefesa = ReportDefense()
-        if cegueira.Aplicar(20): #20
-            relatorioDefesa._effects.append(cegueira.__str__())
+        relatorioDefesa = self._defense_effect.aplicar(relatorioDefesa)
+        if relatorioDefesa._effects:
+            pass
         else:
             super().take_damage(damage)
         relatorioDefesa._life = self._life
@@ -41,7 +34,7 @@ class Mage(Character):
 class Warrior(Character):
     def __init__(self, nome, vida, defesa, ataque, weapon, taxa_critico, chance_critico):
         super().__init__(nome, vida, defesa, ataque, weapon, taxa_critico, chance_critico)
-        self._sangrar = 0
+        self._sangrar = Sangrar()
         
     def to_attack(self):
         damage = self._attack * self.critical_calculator()

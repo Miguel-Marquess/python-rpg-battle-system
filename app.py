@@ -23,7 +23,7 @@ if __name__ == "__main__":
         for e in defesaheroi2["efeitos"]:
             print(e)
         if defesaheroi2["vida"] == 0:
-            print("Perosnagem Morreu!")
+            print("Personagem Morreu!")
             break
         print(round(defesaheroi2["vida"], 1))
 
