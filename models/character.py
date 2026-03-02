@@ -46,5 +46,5 @@ class Character(ABC):
         return relatorioDefesa
 
     def __str__(self):
-        return f"{self.nick} | Vida: {int(self._life)}"
+        return f"{self.nick} | Vida: {int(self._life)} | Dano: {self._attack} | Arma: {self.weapon}"
     
