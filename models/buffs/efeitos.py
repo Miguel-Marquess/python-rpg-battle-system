@@ -3,11 +3,10 @@ from random import randint as r
 
 class Effects(ABC):
     @abstractmethod
-    def __init__(self, probabilidade, effectDamage, name):
+    def __init__(self, probabilidade, name):
         self._nameEffect = name
         self._duracaoEfeito = 0
         self._probabilidade = probabilidade
-        self._effectDamage = effectDamage
 
     @abstractmethod
     def aplicar(self, relatorio, stacks):
@@ -15,12 +14,15 @@ class Effects(ABC):
             if r(1, 100) <= self._probabilidade:
                 self._duracaoEfeito = stacks
         if self._duracaoEfeito >= 1:
-            if self._effectDamage > 0:
-                relatorio.damage += self._effectDamage 
+            relatorio = self.acaoEfeito(relatorio)
             relatorio._effects.append(self.mensagem_descritiva())
             self._duracaoEfeito-=1
             return relatorio
         return relatorio
+
+    @abstractmethod
+    def acaoEfeito(self, relatorio):
+        pass
 
     @abstractmethod
     def mensagem_descritiva(self):

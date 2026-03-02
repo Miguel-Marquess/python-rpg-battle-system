@@ -9,21 +9,16 @@ warrior = Warrior("Guerreiro", 135, 18, 10, espada_pesada, [1.4, 1.7], 12)
 arco_longo = Weapon(ataque=9)
 archer = Archer("Arqueiro", 95, 11, 13, arco_longo, [1.8, 2.3, 3.0], 32)
 
-batalha = Batalha(mage, mage)
+batalha = Batalha(warrior, archer)
 
 if __name__ == "__main__":
     while True:
         batalha.figth_round() 
         ataqueheroi1 = batalha.InformacoesAtaque()
         defesaheroi2 = batalha.InformacoesDefesa()
-        print(f"Dano causado: {ataqueheroi1["dano"]}")
-        print(f"CRITICO!!!!!!!! O Ataque foi aumentado em {ataqueheroi1["multiplicador"]}x" if ataqueheroi1["multiplicador"] > 1 else "Nenhum critico foi aplicado.")
-        for e in ataqueheroi1["efeitos"]:
-            print(e)
-        for e in defesaheroi2["efeitos"]:
-            print(e)
-        if defesaheroi2["vida"] == 0:
-            print("Personagem Morreu!")
-            break
-        print(round(defesaheroi2["vida"], 1))
+        print("Dano causado",ataqueheroi1["dano"])
+        if ataqueheroi1["multiplicador"] > 1:
+            print(f"CRITICOOO!!!! O Ataque foi aumentado em {ataqueheroi1["multiplicador"]}")
+
+        
 
